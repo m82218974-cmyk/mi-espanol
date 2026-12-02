@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Español - 西班牙语学习</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#243047;font-family:Arial,sans-serif}
+header{background:#174b45;color:white;padding:28px 20px;text-align:center}
+header h1{margin:0;font-size:30px}
+main{max-width:850px;margin:24px auto;padding:0 16px}
+.card{background:white;padding:22px;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 14px #172b4d12}
+h2{margin-top:0;color:#174b45}
+select,button{padding:11px 14px;border-radius:9px;border:1px solid #ccd4df;font-size:16px}
+button{background:#17675b;color:white;border:0;cursor:pointer;margin:5px}
+button:hover{background:#104b43}
+.word{font-size:30px;font-weight:bold;margin:15px 0}
+.translation{font-size:20px;color:#526176}
+.small{color:#6b778c;font-size:14px}
+.progress{height:12px;background:#e6eaf0;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:#27a47c}
+footer{text-align:center;padding:25px;color:#758096}
+</style>
+</head>
+<body>
+<header>
+<h1>Mi Español</h1>
+<p>每天30分钟，学会厄瓜多尔日常西班牙语</p>
+</header>
+<main>
+<section class="card">
+<h2>我的学习设置</h2>
+<label>选择学习级别：</label>
+<select id="level" onchange="saveLevel()">
+<option>A1 - 初级</option>
+<option>A2 - 基础进阶</option>
+<option>B1 - 中级</option>
+</select>
+<p class="small">你可以根据自己的水平随时调整级别。</p>
+</section>
+
+<section class="card">
+<h2>今日西班牙语</h2>
+<div class="small" id="count">今日词汇 1 / 6</div>
+<div class="word" id="spanish">Hola</div>
+<div class="translation" id="chinese">你好</div>
+<p id="example">例句：Hola, ¿cómo estás?</p>
+<button onclick="speak()">🔊 听发音</button>
+<button onclick="rateSpeech(0.5)">0.5倍速</button>
+<button onclick="rateSpeech(0.75)">0.75倍速</button>
+<button onclick="rateSpeech(1)">正常语速</button>
+<button onclick="nextWord()">下一个词汇 →</button>
+</section>
+
+<section class="card">
+<h2>今日学习进度</h2>
+<p>已学习：<strong id="done">0</strong> / 6</p>
+<div class="progress"><div id="bar"></div></div>
+<button onclick="checkin()">完成今日学习打卡</button>
+<p id="message" class="small">坚持每天学习30分钟！</p>
+</section>
+
+<section class="card">
+<h2>日常情景练习</h2>
+<p><strong>¿Cuánto cuesta?</strong></p>
+<p>这个多少钱？</p>
+<p><strong>Quisiera un café, por favor.</strong></p>
+<p>我想要一杯咖啡，谢谢。</p>
+<p><strong>¿Dónde está el baño?</strong></p>
+<p>洗手间在哪里？</p>
+</section>
+</main>
+<footer>Mi Español · 中文母语者的西班牙语学习助手</footer>
+<script>
+const words=[
+["Hola","你好","Hola, ¿cómo estás?"],
+["Gracias","谢谢","Muchas gracias."],
+["Por favor","请","Un café, por favor."],
+["Agua","水","Quiero agua."],
+["Buenos días","早上好","Buenos días, señor."],
+["¿Cuánto cuesta?","多少钱？","¿Cuánto cuesta esto?"]
+];
+let index=0,done=0,speed=1;
+function show(){
+document.getElementById("spanish").textContent=words[index][0];
+document.getElementById("chinese").textContent=words[index][1];
+document.getElementById("example").textContent="例句："+words[index][2];
+document.getElementById("count").textContent="今日词汇 "+(index+1)+" / "+words.length;
+}
+function speak(){
+if(!("speechSynthesis" in window)){alert("当前浏览器不支持语音朗读");return}
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(words[index][0]);
+u.lang="es-ES";u.rate=speed;speechSynthesis.speak(u);
+}
+function rateSpeech(s){speed=s;speak()}
+function nextWord(){
+if(done<index+1)done=index+1;
+index=(index+1)%words.length;show();update();
+}
+function update(){
+document.getElementById("done").textContent=done;
+document.getElementById("bar").style.width=(done/words.length*100)+"%";
+}
+function saveLevel(){
+localStorage.setItem("miLevel",document.getElementById("level").value);
+}
+function checkin(){
+localStorage.setItem("miCheckin",new Date().toDateString());
+document.getElementById("message").textContent="今日打卡成功！¡Muy bien!";
+}
+document.getElementById("level").value=localStorage.getItem("miLevel")||"A1 - 初级";
+show();update();
+</script>
+</body>
+</html>
